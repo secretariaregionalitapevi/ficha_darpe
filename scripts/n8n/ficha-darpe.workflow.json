@@ -1,0 +1,118 @@
+{
+  "name": "Ficha Cadastro DARPE",
+  "nodes": [
+    {
+      "id": "19c28633-de63-4c38-939a-197fe38e400f",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "webhookId": "08fd6e04-3cba-4673-ac36-bc4a6c31cb1d",
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "08fd6e04-3cba-4673-ac36-bc4a6c31cb1d-ficha-darpe",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      }
+    },
+    {
+      "id": "prepare-ficha",
+      "name": "Validar ficha",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Cole este arquivo no nó Code \"Validar ficha\" (Run Once for All Items).\nconst input = $input.first().json;\nconst body = input.body && typeof input.body === 'object' ? input.body : input;\nconst remoteJid = String(body.remoteJid || body.whatsapp_secretario || '').replace(/\\D/g, '');\nif (!/^55\\d{10,11}$/.test(remoteJid)) throw new Error('WhatsApp do secretário inválido. Confira body.remoteJid.');\nconst media = String(body.file_base64 || '').replace(/^data:application\\/pdf;base64,/i, '').replace(/\\s/g, '');\nif (!media || media.length > 28000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(media) || media.length % 4 !== 0) throw new Error('Documento base64 inválido. Confira body.file_base64.');\n// Check the PDF signature without depending on Buffer in the n8n sandbox.\nif (!media.startsWith('JVBERi0')) throw new Error('O documento recebido não é PDF.');\nconst fileName = String(body.file_name || 'Ficha_DARPE.pdf').replace(/[\\/\\\\\\r\\n]/g, '_');\nif (!fileName.toLowerCase().endsWith('.pdf')) throw new Error('Nome do arquivo inválido.');\nconst text = value => String(value || '').replace(/[\\r\\n]+/g, ' ').replace(/[*_~`]/g, '').trim();\nconst caption = [\n  'A paz de Deus!',\n  '',\n  '📄 *PEDIDO DE INSCRIÇÃO NO D.A.R.P.E.*',\n  '',\n  'Segue em anexo a ficha de inscrição para participação voluntária nos atendimentos do D.A.R.P.E. da Regional Itapevi.',\n  '',\n  '👤 *Voluntário:* ' + text(body.nome),\n  '🏛️ *Comum:* ' + text(body.comum),\n  '🎼 *Instrumento:* ' + (text(body.instrumento) || 'Não informado'),\n  '📍 *Município:* ' + text(body.cidade),\n  '',\n  '⚠️ *ORIENTAÇÕES IMPORTANTES*',\n  '',\n  'Solicitamos que a ficha seja conferida, assinada pelo voluntário e encaminhada ao Ministério local para as devidas assinaturas.',\n  '',\n  'Após a conclusão das assinaturas, o documento deverá ser entregue à Secretaria Regional da Música, conforme as orientações recebidas.',\n  '',\n  'Deus abençoe!',\n  '',\n  '🎶 *Secretaria Regional da Música*',\n  '*Regional Itapevi - D.A.R.P.E.*'\n].join('\\n');\nreturn [{json: {remoteJid, media, fileName, caption}}];\n"
+      }
+    },
+    {
+      "id": "eb3c36bd-93aa-42b2-89c9-8f79e1326678",
+      "name": "Enviar documento",
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "evolutionApi": {
+          "name": "Evolution Mollyn"
+        }
+      },
+      "parameters": {
+        "resource": "messages-api",
+        "operation": "send-document",
+        "instanceName": "CCB",
+        "remoteJid": "={{ $json.remoteJid }}",
+        "media": "={{ $json.media }}",
+        "fileName": "={{ $json.fileName }}",
+        "mimetype": "application/pdf",
+        "caption": "={{ $json.caption }}",
+        "options_message": {}
+      }
+    },
+    {
+      "id": "confirm-ficha",
+      "name": "Confirmar envio",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Cole este arquivo no nó Code \"Confirmar envio\" (Run Once for All Items).\nconst result = $input.first().json;\nconst data = result.data && typeof result.data === 'object' ? result.data : result;\nconst failed = result.error || data.error || result.success === false || result.ok === false || data.success === false || data.ok === false;\nconst accepted = result.key?.id || data.key?.id || result.success === true || result.ok === true || data.success === true || data.ok === true;\n// A missing key alone must not throw HTTP 500 after the document has been sent.\nif (failed || !accepted) return [{json: {ok: false, sent: false, error: 'O provedor não confirmou a aceitação do documento. Confira a saída do nó Enviar documento antes de reenviar.'}}];\nreturn [{json: {ok: true, sent: true}}];\n"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validar ficha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar ficha": {
+      "main": [
+        [
+          {
+            "node": "Enviar documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar documento": {
+      "main": [
+        [
+          {
+            "node": "Confirmar envio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  },
+  "active": false,
+  "pinData": {}
+}

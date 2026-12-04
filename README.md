@@ -37,7 +37,15 @@ Função → administração → busca e seleção da comum → formulário com 
 
 As funções iniciais são Músico, Organista e Encarregado. A ficha também preserva as marcações de Ministério, Atendente e Colaborador do modelo fornecido. Músico e Organista são mutuamente exclusivos. Nome, nível e instrumento selecionados no SAM são revalidados no servidor; preenchimentos manuais são identificados como declarados e aguardam conferência.
 
-O PDF preserva os campos, a declaração e as assinaturas do modelo `FICHA_INSCRICAO_DARPE.docx`, com o cabeçalho institucional obrigatório. Nunca simula assinaturas nem aprova o cadastro. O WhatsApp informado é o do secretário responsável por coletar as assinaturas; nenhum webhook Typebot/n8n é executado e não há envio automático de mensagens.
+O PDF preserva os campos, a declaração e as assinaturas do modelo `FICHA_INSCRICAO_DARPE.docx`, com o cabeçalho institucional obrigatório. Nunca simula assinaturas nem aprova o cadastro. Após a emissão, o servidor envia o PDF ao webhook n8n configurado em `FICHA_DARPE_WHATSAPP_WEBHOOK_URL`; o domínio público de webhook é `webhooks.regionalitapevi.com.br`, separado do painel administrativo em `workflows.regionalitapevi.com.br`. O n8n encaminha a ficha ao WhatsApp informado no formulário, que pertence ao secretário responsável por coletar as assinaturas.
+
+### Correção do fluxo n8n
+
+O arquivo `scripts/n8n/ficha-darpe.workflow.json` corrige o fluxo exportado **Ficha Cadastro DARPE**: recebe POST, valida o PDF em `body.file_base64`, usa o secretário de `body.remoteJid` e o nome de `body.file_name`, e aguarda a confirmação da Evolution antes de responder ao aplicativo. O fluxo exportado anteriormente recebia GET, continha um destinatário fixo e enviava o texto `pdf` como mídia.
+
+No editor do fluxo existente, substitua os nós pela importação do JSON corrigido, confira a credencial **Evolution Mollyn** e a instância **CCB**, salve e publique/ative. Preserve o caminho do webhook; não mantenha dois fluxos ativos no mesmo caminho. A importação está inativa para permitir a conferência antes da ativação. O arquivo contém apenas a referência da credencial, sem sua chave. Não importe como dados de teste uma ficha real. A aplicação da correção não exige executar o fluxo nem enviar WhatsApp.
+
+Os testes `tests/n8n.test.js` validam o contrato e executam os nós de código com dados fictícios, sem conexão ao n8n ou à Evolution. Para reconstruir o JSON preservando as referências de uma exportação, use `node scripts/build-n8n-ficha-workflow.mjs CAMINHO_DO_JSON_EXPORTADO`.
 
 ## Independência e gestão
 

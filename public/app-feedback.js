@@ -51,12 +51,6 @@
       const host = document.querySelector('dialog[open]') || document.body;
       if (layer.parentElement !== host) host.appendChild(layer);
     }
-    if (options.toast && typeof layer.showPopover === 'function') {
-      layer.setAttribute('popover', 'manual');
-      layer.showPopover();
-    } else if (options.toast) {
-      (document.querySelector('dialog[open]') || document.body).appendChild(layer);
-    }
     const close = () => layer.remove();
     layer.querySelector('.app-feedback-close')?.addEventListener('click', close);
     if (!loading) window.setTimeout(close, Number(options.duration || 4600));

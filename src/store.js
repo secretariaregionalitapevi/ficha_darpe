@@ -1,7 +1,8 @@
 'use strict';
-const {city,code,norm,personView,fail}=require('./domain');
+const {ROLES,city,code,norm,personView,fail}=require('./domain');
 const {requireMinistry}=require('../public/ministry');
 const headers=key=>key.startsWith('sb_')?{apikey:key}:{apikey:key,Authorization:`Bearer ${key}`};
+const matchesQuery=(row,q)=>norm(q).split(' ').filter(Boolean).every(term=>norm(row.nome).includes(term));
 class Store {
  constructor(env=process.env,fetcher=fetch){this.env=env;this.fetch=fetcher;this.url=env.SUPABASE_URL?.replace(/\/$/,'');this.key=env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY;this.cached=null;}
  get configured(){return !!(this.url&&this.key);}
@@ -15,7 +16,9 @@ class Store {
  }
  async rows(table,query={},directory=false){if(!/^[a-z_][a-z0-9_]*$/.test(table))throw Error('Tabela inválida.');const all=[];for(let offset=0;;offset+=1000){const page=await this.api(`/rest/v1/${table}?`+new URLSearchParams({select:'*',order:'id.asc',...query,limit:'1000',offset:String(offset)}),{directory});if(!Array.isArray(page))fail('Resposta inválida do serviço.',503);all.push(...page);if(page.length<1000)return all;}}
  async commons(){if(this.cached&&this.cached.until>Date.now())return this.cached.rows;const rows=(await this.rows('visitas_comuns',{select:'comum,cidade',order:'comum.asc'},true)).filter(r=>r.comum&&city(r.cidade)).map(r=>({comum:r.comum,municipio:city(r.cidade)}));this.cached={rows,until:Date.now()+300000};return rows;}
- async people(common,type,q='',id=null){const params={select:'id,nome_aluno,comum_congregacao,municipio,instrumento,tonalidade,nivel,cargo_ministerio,status',order:'nome_aluno.asc,id.asc',comum_congregacao:/^BR-\d{2}-\d{4}$/.test(code(common))?'ilike.*'+code(common)+'*':'eq.'+common};if(id)params.id='eq.'+id;return(await this.rows('musica_acompanhamento_aluno',params,true)).map(row=>personView(row,type,common)).filter(Boolean).filter(row=>norm(q).split(' ').filter(Boolean).every(term=>norm(row.nome).includes(term))).slice(0,20);}
+ async samRows(common,id=null){const params={select:'id,nome_aluno,comum_congregacao,municipio,instrumento,tonalidade,nivel,cargo_ministerio,status',order:'nome_aluno.asc,id.asc',comum_congregacao:/^BR-\d{2}-\d{4}$/.test(code(common))?'ilike.*'+code(common)+'*':'eq.'+common};if(id)params.id='eq.'+id;return this.rows('musica_acompanhamento_aluno',params,true);}
+ async people(common,type,q='',id=null){return(await this.samRows(common,id)).map(row=>personView(row,type,common)).filter(Boolean).filter(row=>matchesQuery(row,q)).slice(0,20);}
+ async peopleSearch(common,type,q=''){const rows=await this.samRows(common);const people=rows.map(row=>personView(row,type,common)).filter(Boolean).filter(row=>matchesQuery(row,q)).slice(0,20);const other_roles=people.length?[]:Object.keys(ROLES).filter(other=>other!==type&&rows.some(row=>{const view=personView(row,other,common);return view&&matchesQuery(view,q);}));return {people,other_roles};}
  async ministry(common){const rows=await this.rows('cartas_ministerio_comuns',{select:'common_code,anciao,cooperador,regional,encarregado',common_code:'eq.'+code(common),deleted_at:'is.null',order:'common_code.asc'},true);if(rows.length>1)fail('Há mais de uma relação ministerial para esta comum. Solicite a conferência antes de emitir.',409);const row=rows[0];return requireMinistry({anciao:row?.anciao,cooperador:row?.cooperador,encarregado_regional:row?.regional,encarregado_local:row?.encarregado});}
  async findOwn(owner,id){const [row]=await this.rows('darpe_inscricoes',{id:'eq.'+id,owner_session:'eq.'+owner});return row||null;}
  async list(owner){return this.rows('darpe_inscricoes',{owner_session:'eq.'+owner,select:'id,nome_completo,comum,cidade,status,inscricao_status,observacao,pdf_status,created_at,dados',order:'created_at.desc,id.asc'});}
@@ -27,7 +30,7 @@ class Store {
     if(previous.pdf_status==='FAILED'){const [claimed]=await this.api('/rest/v1/darpe_inscricoes?'+new URLSearchParams({id:'eq.'+previous.id,owner_session:'eq.'+record.owner_session,pdf_status:'eq.FAILED'}),{method:'PATCH',body:{pdf_status:'PROCESSING'},extra:{Prefer:'return=representation'}});if(claimed)return {record:claimed,generate:true};}
     fail('Esta ficha está sendo gerada. Atualize Minhas fichas antes de tentar novamente.',409);
    }
-   fail('Já existe uma inscrição pendente ou recebida para este CPF e comum. Consulte Minhas fichas ou procure a secretaria do DARPE.',409);
+   fail('Já existe uma inscrição pendente ou recebida para este CPF e comum. Consulte Minhas fichas ou procure a Secretaria do DARPE.',409);
   }
  }
  async updatePdf(id,owner,patch){return this.api('/rest/v1/darpe_inscricoes?'+new URLSearchParams({id:'eq.'+id,owner_session:'eq.'+owner}),{method:'PATCH',body:patch});}

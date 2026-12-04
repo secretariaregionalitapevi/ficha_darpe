@@ -26,10 +26,152 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
 #review-dialog[open]{display:flex;flex-direction:column}
 #review-dialog::backdrop{background:#112b46a3;backdrop-filter:blur(5px)}
 .review-header{display:flex;align-items:center;gap:22px;padding:25px 30px;background:#1e4b7a;color:white;flex-shrink:0}
-.review-header img{width:100px;height:auto}.review-institution{display:block;font-size:12px;color:#dceaf7;margin-bottom:5px}.review-header h2{margin:0;font-size:25px;line-height:1.25;color:white}.review-header p{margin:7px 0 0;font-size:13px;color:#e2edf8;line-height:1.5}
+.review-header img{width:100px;height:auto;filter:brightness(0) invert(1)}.review-institution{display:block;font-size:12px;color:#dceaf7;margin-bottom:5px}.review-header h2{margin:0;font-size:25px;line-height:1.25;color:white}.review-header p{margin:7px 0 0;font-size:13px;color:#e2edf8;line-height:1.5}
 .review-scroll{padding:24px 30px;overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable}
 .review-candidate{display:flex;align-items:center;gap:14px;padding:18px;background:#edf4fb;border:1px solid #dae7f4;border-radius:12px;margin-bottom:24px}.review-candidate-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#dceaf8;color:#1e4b7a;font-size:20px;flex-shrink:0}.review-candidate>div{flex:1;min-width:0}.review-candidate strong{display:block;color:#1e4b7a;font-size:15px;overflow-wrap:anywhere}.review-candidate>div>span{display:block;font-size:12px;color:#60758c;margin-top:5px}.review-status{display:inline-flex;gap:6px;align-items:center;background:white;border:1px solid #d1e0ee;border-radius:20px;padding:6px 10px;color:#1e4b7a;font-size:11px;white-space:nowrap}
 #review{display:block;margin:0}#review .review-section{margin:0 0 24px}#review h3{display:flex;align-items:center;gap:10px;color:#1e4b7a;font-size:15px;margin:0 0 12px}#review h3 i{color:#287ec0;font-size:15px}#review dl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0;border:1px solid #dce5ef;border-radius:10px;padding:0 16px;background:#fff}#review dl>div{padding:12px 0;border-bottom:1px solid #edf1f6;min-width:0}#review dt{background:transparent;border:0;padding:0;margin:0 0 5px;color:#6a7f94;font-size:11px;font-weight:400;line-height:1.5}#review dd{background:transparent;border:0;padding:0;margin:0;color:#233d54;font-size:13px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 .review-notice{display:flex;gap:12px;background:#f2f8f7;border:1px solid #d6e9e4;border-radius:10px;padding:16px;color:#24665b}.review-notice>i{font-size:18px;margin-top:3px}.review-notice strong{font-size:13px}.review-notice p{font-size:12px;line-height:1.7;margin:6px 0 0}
 #review-dialog .review-actions{display:flex;align-items:center;flex-direction:row;flex-wrap:wrap;gap:12px;padding:18px 30px;margin:0;background:#f7f9fc;border-top:1px solid #dbe5ee;flex-shrink:0}#review-dialog .review-actions>span{font-size:11px;color:#6a7f94;flex:1}#review-dialog .review-actions button{width:auto;min-height:44px;padding:11px 18px;border-radius:8px;border:0;font-weight:600;font-size:13px;cursor:pointer}#review-dialog #cancel-review{background:#b42332;color:#fff}#review-dialog #emit{background:#1e4b7a;color:#fff}
 @media(max-width:600px){#review-dialog{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);border-radius:15px}.review-header{padding:20px;gap:14px}.review-header img{width:66px}.review-header h2{font-size:21px}.review-header p{font-size:12px}.review-scroll{padding:20px 16px}.review-candidate{padding:14px;gap:10px;flex-wrap:wrap}.review-status{margin-left:52px}#review dl{grid-template-columns:1fr;padding:0 14px}#review-dialog .review-actions{padding:14px 16px;gap:10px}#review-dialog .review-actions>span{flex:0 0 100%}#review-dialog .review-actions button{flex:1;padding:11px 10px}}
+
+/* Refinamento visual dos cards e grade balanceada de campos sem campos órfãos */
+.workspace-hero{box-shadow:0 10px 28px rgba(20,52,86,.1)}
+.workspace-context{box-shadow:0 8px 24px rgba(20,52,86,.055);border-color:#d8e3ee}
+.workspace-context>div+div{border-left:1px solid #edf2f7;padding-left:20px}
+#workspace .sheet{border:1px solid #d9e4ef;border-radius:16px;padding:28px 30px;box-shadow:0 8px 24px rgba(20,52,86,.05),0 1px 3px rgba(15,23,42,.04);transition:box-shadow .2s ease}
+#workspace .sheet:focus-within{box-shadow:0 10px 28px rgba(20,52,86,.08),0 1px 4px rgba(15,23,42,.05)}
+#workspace .sheet h2{font-size:18px;font-weight:700;padding-bottom:16px;margin:0 0 14px;border-bottom:1px solid #edf2f7;gap:12px}
+#workspace .sheet h2 span{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#1e4b7a,#2a68a4);color:#fff;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(30,75,122,.22)}
+#workspace .sheet .sheet-subtitle{margin:0 0 20px;font-size:13.5px;color:#52677b;line-height:1.55}
+
+/* Card de consulta ao SAM */
+#workspace .person-search{background:linear-gradient(180deg,#f7fafe 0%,#f1f6fb 100%);border:1px solid #d5e2ee;border-radius:12px;padding:18px 20px;margin:0 0 24px}
+#workspace .person-search label{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#1e4b7a;margin:0}
+#workspace .person-search label i{color:#287ec0;font-size:13px}
+#workspace .person-search .search-line{margin-top:10px}
+#workspace .person-search .search-line input{background:#fff;border:1px solid #bfd0e1;border-radius:9px;min-height:46px;margin-top:0}
+#workspace .person-search .search-line button{min-height:46px;border-radius:9px;padding:0 18px;border:1px solid #c8daeb;white-space:nowrap}
+#workspace #person-status{margin:10px 0 0;color:#52677b;font-size:12.5px}
+#workspace #person-status:empty{display:none}
+#workspace #person-status.is-role-hint{padding:10px 13px;border-radius:9px;background:#fff8eb;border:1px solid #f2d59b;border-left:4px solid #d98218;color:#7a4b0c;line-height:1.5}
+#workspace .people-results{margin-top:10px}
+#workspace .people-results button{padding:12px 14px;border-radius:9px;border:1px solid #c8d8e7;transition:border-color .15s,background .15s,transform .12s}
+#workspace .people-results button:hover{background:#f5f9fe;border-color:#78a5cf;transform:translateY(-1px)}
+.person-search-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.person-search-actions:not(:has(button:not([hidden]))){display:none}
+#workspace #clear-person,#workspace #switch-role{margin-top:8px;min-height:0;padding:4px 0;font-size:12.5px}
+
+/* Campos e inputs dentro dos cards */
+#workspace label{font-size:12.5px;font-weight:650;color:#274460;gap:6px;line-height:1.35}
+#workspace input,#workspace select,#workspace textarea,#workspace label input,#workspace label select,#workspace label textarea{border:1px solid #c3d3e2;border-radius:9px;min-height:46px;padding:11px 13px;transition:border-color .15s,box-shadow .15s,background-color .15s}
+#workspace input:not([readonly]):hover,#workspace select:hover{border-color:#8eb0cf}
+#workspace input[readonly]{background:#f3f7fb;border-color:#d7e3ee;color:#354e66}
+
+/* Grade de 12 colunas no desktop para eliminar campos órfãos */
+@media(min-width:761px){
+  #workspace .fields{grid-template-columns:repeat(12,minmax(0,1fr));gap:18px 18px}
+  #workspace .fields .field-item{grid-column:span 6}
+  #workspace #fields-identificacao .field-nome_completo{grid-column:span 12}
+  #workspace #fields-identificacao .field-nivel_sam{grid-column:span 5}
+  #workspace #fields-identificacao .field-instrumento_oficializado{grid-column:span 7}
+  #workspace #fields-endereco .field-cep{grid-column:span 4}
+  #workspace #fields-endereco .field-logradouro{grid-column:span 8}
+  #workspace #fields-endereco .field-numero{grid-column:span 4}
+  #workspace #fields-endereco .field-complemento{grid-column:span 8}
+  #workspace #fields-endereco .field-bairro{grid-column:span 6}
+  #workspace #fields-endereco .field-cidade_endereco{grid-column:span 6}
+  #workspace #fields-endereco .field-uf{grid-column:span 4}
+  #workspace #fields-endereco .field-ddd{grid-column:span 3}
+  #workspace #fields-endereco .field-telefone{grid-column:span 5}
+  #workspace #fields-endereco .field-whatsapp_secretario{grid-column:span 12}
+}
+
+/* Notas e blocos da etapa 2 e 3 */
+#cep-status{margin:14px 0 0;font-size:12.5px;color:#365877}
+#cep-status:empty{display:none}
+#workspace .form-note{display:flex;align-items:flex-start;gap:12px;margin-top:20px;padding:15px 17px;border:1px solid #cce0f1;border-left:4px solid #1e4b7a;border-radius:10px;background:#f2f7fc;color:#274764;font-size:13px;line-height:1.6}
+#workspace .form-note i{color:#1e4b7a;font-size:16px;margin-top:3px;flex-shrink:0}
+
+#workspace fieldset{border:1px solid #d5e2ee;border-radius:12px;padding:18px 20px;margin:0 0 22px;background:#fbfdff}
+#workspace fieldset legend{font-size:13.5px;font-weight:700;color:#1e4b7a;padding:0 8px}
+#workspace fieldset .fieldset-help{margin:4px 0 14px;font-size:12.5px;color:#52677b;line-height:1.5}
+.functions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#workspace #functions .functions-grid label{margin:0;padding:12px 14px;border:1px solid #d6e2ee;border-radius:10px;background:#fff;align-items:center;font-size:13.5px;font-weight:600;color:#233d54;cursor:pointer;transition:border-color .15s,background-color .15s,box-shadow .15s}
+#workspace #functions .functions-grid label:hover{border-color:#8eb0cf;background:#f5f9fe}
+#workspace #functions .functions-grid label:has(input:checked){background:#eaf3fc;border-color:#1e4b7a;color:#163d64;box-shadow:0 2px 8px rgba(30,75,122,.08)}
+#workspace #functions .functions-grid input[type=checkbox]{margin:0}
+
+.ministry-block{border:1px solid #d5e2ee;border-radius:12px;padding:18px 20px 20px;background:#fbfdff;margin:0 0 22px}
+.ministry-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.ministry-header h3{margin:0;font-size:15px;font-weight:700;color:#1e4b7a}
+.ministry-description{margin:0 0 10px;font-size:13px;color:#52677b;line-height:1.55}
+#ministry-status{margin:0 0 16px;padding:10px 13px;border-radius:8px;background:#edf4fb;border:1px solid #d4e3f1;font-size:12.5px;color:#274764;line-height:1.5}
+#ministry-status:empty{display:none}
+#load-ministry{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:8px 14px;font-size:12.5px;border-radius:8px;border:1px solid #c8daeb}
+
+#workspace .declarations{margin:0;display:flex;flex-direction:column;gap:12px}
+#workspace .declarations label{margin:0;padding:14px 16px;border:1px solid #d6e2ee;border-radius:10px;background:#fff;font-size:13px;line-height:1.6;color:#273b4e;cursor:pointer;transition:border-color .15s,background-color .15s}
+#workspace .declarations label:hover{border-color:#8eb0cf;background:#f7fbff}
+#workspace .declarations label:has(input:checked){background:#f0f7fc;border-color:#6e9eca}
+
+/* Barra de ações das etapas */
+#workspace .form-actions{padding-top:20px;margin-top:24px;border-top:1px solid #edf2f7}
+#workspace .form-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:11px 20px;border-radius:10px;font-size:14px;font-weight:650;transition:background-color .15s,transform .12s,box-shadow .15s}
+#workspace .form-actions button:not(.secondary):hover{background:#163b61;box-shadow:0 4px 12px rgba(30,75,122,.2)}
+#workspace .form-actions button.secondary{border:1px solid #c7d9ea}
+#workspace .form-actions button.secondary:hover{background:#dceaf6}
+
+/* Card lateral de resumo */
+#workspace .summary{border:1px solid #d9e4ef;border-top:4px solid #1e4b7a;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(20,52,86,.055),0 1px 3px rgba(15,23,42,.04)}
+#workspace .summary h2{font-size:17px;font-weight:700;color:#1e4b7a;margin:0 0 14px}
+.summary-person-card{padding:12px 14px;border-radius:10px;background:#f4f8fc;border:1px solid #dce6f1;margin-bottom:16px;transition:background-color .15s,border-color .15s}
+.summary-person-card small{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#64788c;margin-bottom:3px}
+.summary-person-card p{margin:0;font-size:13.5px;font-weight:600;color:#274460;line-height:1.45;overflow-wrap:anywhere}
+.summary-person-card.is-filled{background:#edf8f3;border-color:#bfe3d1}
+.summary-person-card.is-filled p{color:#155e43}
+#workspace .summary .completion{margin:16px 0;padding-bottom:16px}
+#workspace #completion-steps{gap:8px}
+#workspace #completion-steps a{padding:7px 10px;border-radius:8px;transition:background-color .15s}
+#workspace #completion-steps a:hover{background:#f3f7fb}
+#ficha-summary-progress{margin:0 0 12px;font-size:12.5px;font-weight:600;color:#314d68}
+.summary-notice{display:flex;align-items:flex-start;gap:9px;margin:0 0 16px;padding:11px 12px;border-radius:9px;background:#f6f9fc;border:1px solid #e1eaf3;color:#52677b;font-size:12px;line-height:1.55}
+.summary-notice i{color:#287ec0;font-size:14px;margin-top:2px;flex-shrink:0}
+#review-summary{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;min-height:46px;font-weight:650}
+
+/* Card de conclusão */
+#completed.form-panel{border-radius:16px;border:1px solid #d9e4ef;box-shadow:0 8px 24px rgba(20,52,86,.06);text-align:center;padding:36px 28px}
+#completed .completion-icon{width:64px;height:64px;margin:0 auto 16px;border-radius:50%;background:#e7f7ef;color:#17835b;display:grid;place-items:center;font-size:30px}
+#completed .form-actions{justify-content:center;border-top:0;padding-top:8px}
+#completed .completion-eyebrow{display:block;margin:-4px 0 8px;color:#17835b;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#completed #completed-title{margin-bottom:10px}
+#completed #completed-message{max-width:760px;margin:0 auto;color:#526779;font-size:14px;line-height:1.7}
+#completed .completion-status{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:12px;width:min(680px,100%);max-width:100%;min-width:0;margin:22px auto 0;padding:14px 16px;border:1px solid #cfe4da;border-radius:12px;background:#f1faf6;color:#315d4f;text-align:left}
+#completed .completion-status>i{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#dff3e9;color:#17835b;font-size:16px}
+#completed .completion-status div{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+#completed .completion-status strong{font-size:13px;color:#1d5944}
+#completed .completion-status strong,#completed .completion-status span{max-width:100%;overflow-wrap:anywhere}
+#completed .completion-status span{font-size:12px;line-height:1.45}
+#completed .completion-status.warning{height:auto;min-height:56px;place-items:normal;font-size:inherit;font-weight:inherit;border-color:#f0d39b;background:#fff9ed;color:#74531a}
+#completed .completion-status.warning>i{background:#faeac9;color:#b77910}
+#completed .completion-status.warning strong{color:#755019}
+#completed .completion-status.pending{height:auto;border-color:#d4e0ea;background:#f4f8fb;color:#526779}
+#completed .completion-status.pending>i{background:#e3edf5;color:#526779}
+#completed .completion-status.pending strong{color:#1e4b7a}
+
+@media(max-width:960px){
+  .functions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+  .workspace-context>div+div{border-left:0;padding-left:0;border-top:1px solid #edf2f7;padding-top:12px}
+  #workspace .sheet{padding:22px 18px;border-radius:14px}
+  #workspace .person-search,.ministry-block,#workspace fieldset{padding:16px}
+  .functions-grid{grid-template-columns:1fr}
+  #completed.form-panel{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden;margin:10px 0;padding:28px 14px}
+  #completed #completed-message{max-width:100%;font-size:12.5px;line-height:1.65}
+  #completed .completion-status{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:start;gap:8px;width:100%;max-width:100%;min-width:0;margin-top:18px;padding:10px 9px;border-radius:10px;overflow:hidden}
+  #completed .completion-status>i{width:28px;height:28px;min-width:28px;font-size:13px}
+  #completed .completion-status div{width:100%;max-width:100%;min-width:0}
+  #completed .completion-status strong{display:block;width:100%;max-width:100%;font-size:11.5px;line-height:1.35;white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+  #completed .completion-status span{display:block;width:100%;max-width:100%;font-size:10.5px;line-height:1.4;white-space:normal;overflow-wrap:anywhere;word-break:normal;hyphens:auto}
+  #completed .form-actions{margin-top:20px}
+}
