@@ -1,0 +1,4 @@
+'use strict';
+const COMMONS=[{comum:'BR-21-0001 - CENTRAL',municipio:'ITAPEVI'},{comum:'BR-22-0002 - CENTRAL',municipio:'COTIA'}];
+function payload(){return {request_key:'11111111-1111-4111-8111-111111111111',funcao:'musico',cidade:'ITAPEVI',comum_congregacao:COMMONS[0].comum,nome_completo:'João da Silva',nivel_sam:'Oficializado',instrumento_oficializado:'Violino - Dó',cpf:'52998224725',rg:'123456789',data_nascimento:'1980-05-02',sexo:'Masculino',estado_civil:'Casado(a)',data_batismo:'2000-06-03',logradouro:'Rua de teste',numero:'123',complemento:'',bairro:'Centro',cidade_endereco:'Itapevi',uf:'SP',cep:'06653000',ddd:'11',telefone:'912345678',whatsapp_secretario:'11912345678',declaracao_local:'Itapevi',declaracao_data:'2026-01-02',anciao:'Ancião de teste',cooperador:'Cooperador de teste',encarregado_regional:'Encarregado regional de teste',encarregado_local:'Encarregado local de teste',consentimento:true,voluntariado:true};}
+module.exports={COMMONS,payload};

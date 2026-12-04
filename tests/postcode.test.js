@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');const {lookupPostcode}=require('../src/postcode');
+test('CEP valida formato antes da consulta',async()=>{await assert.rejects(()=>lookupPostcode('123',()=>{throw Error('não chamar');}),e=>e.status===400);});
+test('CEP retorna somente campos do endereço sem número ou complemento',async()=>{const address=await lookupPostcode('01001000',async url=>{assert.equal(url,'https://viacep.com.br/ws/01001000/json/');return {ok:true,json:async()=>({logradouro:'Praça da Sé',bairro:'Sé',localidade:'São Paulo',uf:'SP',ddd:'11',complemento:'lado ímpar'})};});assert.equal(address.cidade_endereco,'São Paulo');assert.equal(address.ddd,'11');assert.equal(address.complemento,undefined);});
+test('CEP inexistente e serviço indisponível permitem preenchimento manual',async()=>{await assert.rejects(()=>lookupPostcode('99999999',async()=>({ok:true,json:async()=>({erro:true})})),e=>e.status===404);await assert.rejects(()=>lookupPostcode('01001000',async()=>{throw Error();}),e=>e.status===503);});

@@ -1,0 +1,23 @@
+{
+  "name": "ccb-ficha-darpe",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicativo mobile independente para fichas de inscrição no DARPE — Regional Itapevi",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test",
+    "validate:sql": "node scripts/validate-sql.mjs && node scripts/validate-workflow.mjs"
+  },
+  "dependencies": {
+    "fontkit": "^2.0.4",
+    "pdf-lib": "^1.17.1",
+    "pdfkit": "^0.17.2"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15"
+  }
+}
